@@ -1,0 +1,92 @@
+<section class="page">
+  <header class="page-banner fade-up">
+    <div>
+      <span class="eyebrow">Historial</span>
+      <h1>Mis Pedidos</h1>
+      <p class="subtitle">Consulta el estado, el detalle y gestiona tus pedidos recientes.</p>
+    </div>
+    <a routerLink="/productos" class="btn btn-on-dark">Seguir explorando</a>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="empty"><p>Cargando pedidos...</p></div>
+  } @else if (pedidos().length === 0) {
+    <div class="empty fade-up">
+      <h3>Sin pedidos todavía</h3>
+      <p>Agrega productos a tu carrito y confirma tu primera compra.</p>
+      <a routerLink="/productos" class="btn btn-primary">Ir al catálogo</a>
+    </div>
+  } @else {
+    <div class="list">
+      @for (pedido of pedidos(); track pedido.id; let i = $index) {
+        <article class="order-card" [style.animation-delay.ms]="i * 55">
+          <div class="order-top">
+            <div>
+              <h3>Pedido #{{ pedido.id }}</h3>
+              <p class="meta">
+                {{ pedido.creadoEn | date: 'dd/MM/yyyy · HH:mm' }} ·
+                {{ pedido.items.length }} producto(s)
+              </p>
+            </div>
+            <div class="order-right">
+              <strong class="total">S/ {{ pedido.total }}</strong>
+              <span class="badge" [class]="pedido.estado">{{ pedido.estado }}</span>
+            </div>
+          </div>
+
+          <div class="order-actions">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              (click)="toggleDetalle(pedido.id)"
+            >
+              {{ abiertoId() === pedido.id ? 'Ocultar detalle' : 'Ver detalle' }}
+            </button>
+
+            @if (pedido.estado === 'pendiente') {
+              @if (confirmandoId() === pedido.id) {
+                <div class="confirm-inline">
+                  <span>¿Cancelar este pedido?</span>
+                  <button type="button" class="btn btn-ghost" (click)="pedirConfirmacion(null)">
+                    No
+                  </button>
+                  <button type="button" class="btn btn-danger" (click)="cancelar(pedido)">
+                    Sí, cancelar
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  (click)="pedirConfirmacion(pedido.id)"
+                >
+                  Cancelar pedido
+                </button>
+              }
+            }
+          </div>
+
+          @if (abiertoId() === pedido.id) {
+            <ul class="items">
+              @for (item of pedido.items; track item.id) {
+                <li>
+                  <div class="item-left">
+                    @if (item.producto.imagenUrl) {
+                      <img [src]="item.producto.imagenUrl" [alt]="item.producto.nombre" />
+                    }
+                    <span>{{ item.cantidad }}× {{ item.producto.nombre }}</span>
+                  </div>
+                  <span class="price">S/ {{ item.precioUnitario }} c/u</span>
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,408 @@
+<section class="page">
+  <header class="hero-banner fade-up">
+    <div class="hero-copy">
+      <span class="eyebrow">Colección de escritorio 2026</span>
+      <h1>Equipa tu espacio con diseño y precisión</h1>
+      <p class="subtitle">
+        Periféricos y accesorios minimalistas con stock real, envío gratis desde S/ 300 y garantía directa.
+      </p>
+      <div class="hero-cta">
+        <button type="button" class="btn btn-accent" (click)="abrirCatalogo()">
+          Explorar productos
+        </button>
+        @if (auth.isAdmin()) {
+          <button type="button" class="btn btn-on-dark" (click)="abrirCrear()">
+            + Nuevo producto
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-glass">
+        <strong>{{ productos().length }}</strong>
+        <span>Productos</span>
+      </div>
+      <div class="stat-glass">
+        <strong>{{ totalStock() }}</strong>
+        <span>En stock</span>
+      </div>
+      <div class="stat-glass">
+        <strong>24 h</strong>
+        <span>Despacho</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls-bar fade-up" id="catalogo-grid">
+    <div class="filter-pills">
+      <button type="button" [class.active]="filtro() === 'todos'" (click)="filtro.set('todos')">
+        Todos
+      </button>
+      <button type="button" [class.active]="filtro() === 'stock'" (click)="filtro.set('stock')">
+        Disponibles
+      </button>
+      @if (auth.isAuthenticated()) {
+        <button
+          type="button"
+          [class.active]="filtro() === 'favoritos'"
+          (click)="filtro.set('favoritos')"
+        >
+          ★ Favoritos ({{ totalFavoritos() }})
+        </button>
+      }
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          type="search"
+          placeholder="Buscar accesorio..."
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+        />
+      </div>
+
+      <select
+        class="sort-select"
+        aria-label="Ordenar productos"
+        [ngModel]="orden()"
+        (ngModelChange)="orden.set($event)"
+      >
+        <option value="recientes">Orden: Catálogo</option>
+        <option value="precio-asc">Menor precio</option>
+        <option value="precio-desc">Mayor precio</option>
+      </select>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-error">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn btn-ghost" (click)="cargarProductos()">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  @if (cargando()) {
+    <div class="grid" aria-label="Cargando productos">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+  } @else if (productosFiltrados().length === 0) {
+    <div class="empty fade-up">
+      <h3>Sin resultados</h3>
+      <p>No encontramos productos que coincidan con el filtro actual.</p>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="busqueda.set(''); filtro.set('todos')"
+      >
+        Ver todo el catálogo
+      </button>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (p of productosFiltrados(); track p.id; let i = $index) {
+        <article class="card" [style.animation-delay.ms]="i * 45">
+          <button
+            type="button"
+            class="card-media"
+            (click)="abrirDetalle(p)"
+            [attr.aria-label]="'Ver detalle de ' + p.nombre"
+          >
+            @if (p.imagenUrl) {
+              <img [src]="p.imagenUrl" [alt]="p.nombre" loading="lazy" />
+            } @else {
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                <path d="m3.3 7 8.7 5 8.7-5" />
+                <path d="M12 22V12" />
+              </svg>
+            }
+
+            @if (p.stock < 1) {
+              <span class="stock-pill out">Agotado</span>
+            } @else if (p.stock <= 6) {
+              <span class="stock-pill low">Quedan {{ p.stock }}</span>
+            } @else {
+              <span class="stock-pill">{{ p.stock }} disp.</span>
+            }
+          </button>
+
+          <div class="card-body">
+            <h3 (click)="abrirDetalle(p)">{{ p.nombre }}</h3>
+            <p class="desc">{{ p.descripcion || 'Accesorio listo para entrega.' }}</p>
+            <div class="price-row">
+              <span class="currency">S/</span>
+              <strong class="price">{{ p.precio }}</strong>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button
+              type="button"
+              class="btn btn-icon fav-btn"
+              [class.btn-fav]="esFavorito(p.id)"
+              [class.btn-ghost]="!esFavorito(p.id)"
+              (click)="toggleFavorito(p)"
+              [title]="esFavorito(p.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+              [attr.aria-label]="esFavorito(p.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+            >
+              {{ esFavorito(p.id) ? '★' : '☆' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary grow"
+              [disabled]="p.stock < 1"
+              (click)="agregarAlCarrito(p)"
+            >
+              {{ p.stock < 1 ? 'Agotado' : 'Añadir al carrito' }}
+            </button>
+          </div>
+
+          @if (auth.isAdmin()) {
+            <div class="admin-bar">
+              @if (confirmandoEliminarId() === p.id) {
+                <span class="confirm-text">¿Eliminar producto?</span>
+                <div class="admin-btns">
+                  <button type="button" class="mini-btn" (click)="pedirConfirmacionEliminar(null)">
+                    No
+                  </button>
+                  <button type="button" class="mini-btn danger" (click)="eliminarProducto(p)">
+                    Sí
+                  </button>
+                </div>
+              } @else {
+                <span class="admin-label">Gestión</span>
+                <div class="admin-btns">
+                  <button type="button" class="mini-btn" (click)="abrirEditar(p)">
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="mini-btn danger"
+                    (click)="pedirConfirmacionEliminar(p.id)"
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  <section class="benefits-strip fade-up">
+    <div class="benefit">
+      <div class="benefit-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+          <path d="M15 18H9" />
+          <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+          <circle cx="17" cy="18" r="2" />
+          <circle cx="7" cy="18" r="2" />
+        </svg>
+      </div>
+      <div>
+        <strong>Envío gratis</strong>
+        <span>En pedidos desde S/ 300</span>
+      </div>
+    </div>
+
+    <div class="benefit">
+      <div class="benefit-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </div>
+      <div>
+        <strong>Garantía directa</strong>
+        <span>12 meses por defectos</span>
+      </div>
+    </div>
+
+    <div class="benefit">
+      <div class="benefit-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </div>
+      <div>
+        <strong>Cambios fáciles</strong>
+        <span>Cancela pedidos pendientes</span>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- Modal Vista Rápida -->
+@if (detalleProducto(); as prod) {
+  <div class="backdrop" (click)="cerrarDetalle()">
+    <div class="detail-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="detail-media">
+        @if (prod.imagenUrl) {
+          <img [src]="prod.imagenUrl" [alt]="prod.nombre" />
+        }
+      </div>
+      <div class="detail-info">
+        <div class="detail-top">
+          <span class="detail-tag">
+            {{ prod.stock < 1 ? 'Sin stock' : prod.stock + ' disponibles' }}
+          </span>
+          <button type="button" class="btn btn-ghost btn-icon" (click)="cerrarDetalle()" aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+        <h2>{{ prod.nombre }}</h2>
+        <p class="detail-desc">{{ prod.descripcion || 'Accesorio diseñado para un escritorio limpio y funcional.' }}</p>
+
+        <div class="detail-price">
+          <span class="currency">S/</span>
+          <strong>{{ prod.precio }}</strong>
+        </div>
+
+        @if (prod.stock > 0) {
+          <div class="qty-row">
+            <span>Cantidad</span>
+            <div class="qty-stepper">
+              <button type="button" [disabled]="detalleCantidad() <= 1" (click)="cambiarDetalleCantidad(-1)">−</button>
+              <span>{{ detalleCantidad() }}</span>
+              <button type="button" [disabled]="detalleCantidad() >= prod.stock" (click)="cambiarDetalleCantidad(1)">+</button>
+            </div>
+            <span class="sub">
+              S/ {{ (+prod.precio * detalleCantidad()) | number: '1.2-2' }}
+            </span>
+          </div>
+        }
+
+        <div class="detail-actions">
+          <button
+            type="button"
+            class="btn btn-icon"
+            [class.btn-fav]="esFavorito(prod.id)"
+            [class.btn-ghost]="!esFavorito(prod.id)"
+            (click)="toggleFavorito(prod)"
+          >
+            {{ esFavorito(prod.id) ? '★' : '☆' }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-accent grow"
+            [disabled]="prod.stock < 1"
+            (click)="agregarDesdeDetalle()"
+          >
+            {{ prod.stock < 1 ? 'Agotado' : 'Añadir y abrir carrito' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal Admin: Crear / Editar -->
+@if (modalAbierto()) {
+  <div class="backdrop" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>{{ editandoId() !== null ? 'Editar producto' : 'Nuevo producto' }}</h2>
+        <button type="button" class="btn btn-ghost btn-icon" (click)="cerrarModal()" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
+
+      <form class="form" (ngSubmit)="guardarProducto()">
+        <div class="img-editor">
+          <div class="img-preview">
+            @if (imagenUrl) {
+              <img [src]="imagenUrl" alt="Vista previa" />
+            } @else {
+              <span>Sin imagen</span>
+            }
+          </div>
+          <div class="img-controls">
+            <label class="btn btn-ghost file-btn">
+              {{ subiendoImagen() ? 'Subiendo...' : 'Subir desde PC' }}
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                [disabled]="subiendoImagen()"
+                (change)="onSeleccionarArchivo($event)"
+              />
+            </label>
+            @if (imagenUrl) {
+              <button type="button" class="mini-btn danger" (click)="quitarImagen()">
+                Quitar
+              </button>
+            }
+            <input
+              type="text"
+              name="imagenUrl"
+              [(ngModel)]="imagenUrl"
+              placeholder="O pega una URL o ruta (/images/...)"
+            />
+          </div>
+        </div>
+
+        <label>
+          Nombre
+          <input
+            type="text"
+            name="nombre"
+            [(ngModel)]="nombre"
+            placeholder="Ej. Monitor 24 pulgadas"
+            required
+          />
+        </label>
+
+        <div class="form-row">
+          <label>
+            Precio (S/)
+            <input type="number" name="precio" [(ngModel)]="precio" step="0.01" min="0" required />
+          </label>
+          <label>
+            Stock
+            <input type="number" name="stock" [(ngModel)]="stock" min="0" required />
+          </label>
+        </div>
+
+        <label>
+          Descripción
+          <input
+            type="text"
+            name="descripcion"
+            [(ngModel)]="descripcion"
+            placeholder="Opcional"
+          />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" (click)="cerrarModal()">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-accent"
+            [disabled]="guardando() || subiendoImagen()"
+          >
+            {{ guardando() ? 'Guardando...' : editandoId() !== null ? 'Guardar cambios' : 'Crear producto' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

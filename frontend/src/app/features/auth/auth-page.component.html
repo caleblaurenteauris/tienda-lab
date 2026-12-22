@@ -1,0 +1,101 @@
+<section class="auth-wrap fade-up">
+  <div class="auth-split">
+    <aside class="auth-side">
+      <div class="side-brand">
+        <span class="side-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+        </span>
+        <strong>Tienda Lab</strong>
+      </div>
+      <h2>Todo lo que necesitas para tu escritorio.</h2>
+      <ul class="perks">
+        <li>Guarda tus productos favoritos en un solo lugar.</li>
+        <li>Seguimiento claro de todos tus pedidos.</li>
+        <li>Envío gratis en compras desde S/ 300.</li>
+      </ul>
+    </aside>
+
+    <div class="auth-card">
+      <div>
+        <h1>{{ modo() === 'login' ? 'Bienvenido de nuevo' : 'Crea tu cuenta' }}</h1>
+        <p class="hint">
+          {{ modo() === 'login' ? 'Ingresa tus datos para continuar.' : 'Regístrate en segundos para empezar a pedir.' }}
+        </p>
+      </div>
+
+      <div class="tabs">
+        <button
+          type="button"
+          [class.active]="modo() === 'login'"
+          (click)="cambiarModo('login')"
+        >
+          Entrar
+        </button>
+        <button
+          type="button"
+          [class.active]="modo() === 'register'"
+          (click)="cambiarModo('register')"
+        >
+          Registrarse
+        </button>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-error">{{ error() }}</div>
+      }
+
+      <form (ngSubmit)="enviar()" class="form">
+        @if (modo() === 'register') {
+          <label>
+            Nombre
+            <input
+              type="text"
+              name="nombre"
+              [(ngModel)]="nombre"
+              placeholder="Tu nombre"
+              required
+            />
+          </label>
+        }
+
+        <label>
+          Correo electrónico
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="usuario@correo.com"
+            required
+          />
+        </label>
+
+        <label>
+          Contraseña
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Mínimo 6 caracteres"
+            required
+          />
+        </label>
+
+        <button type="submit" class="btn btn-accent submit" [disabled]="enviando()">
+          {{
+            enviando()
+              ? 'Procesando...'
+              : modo() === 'login'
+                ? 'Entrar'
+                : 'Crear cuenta'
+          }}
+        </button>
+      </form>
+
+      <p class="note">Tu sesión y tus datos se mantienen protegidos.</p>
+    </div>
+  </div>
+</section>

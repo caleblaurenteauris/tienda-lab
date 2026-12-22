@@ -1,0 +1,31 @@
+# Dependencias
+node_modules/
+
+# Compilados y caché de TypeScript
+dist/
+.angular/
+out-tsc/
+*.tsbuildinfo
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Logs y SO
+*.log
+.DS_Store
+Thumbs.db
+
+# Imágenes subidas localmente por el admin (mantener carpeta vacía en Git)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Editores y archivos de asistentes
+.vscode/*
+!.vscode/extensions.json
+.idea/
+backend/.agents/
+backend/.claude/
+backend/AGENTS.md
+backend/CLAUDE.md

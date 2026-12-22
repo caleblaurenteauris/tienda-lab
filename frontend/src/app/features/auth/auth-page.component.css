@@ -1,0 +1,154 @@
+.auth-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+.auth-split {
+  width: min(820px, 100%);
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(15, 19, 29, 0.16);
+  border: 1px solid var(--border);
+}
+
+.auth-side {
+  background:
+    radial-gradient(circle at 80% 15%, rgba(99, 102, 241, 0.42), transparent 50%),
+    radial-gradient(circle at 15% 85%, rgba(13, 148, 136, 0.28), transparent 45%),
+    linear-gradient(155deg, #0f131d 0%, #192035 100%);
+  color: #f8fafc;
+  padding: 2.2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.side-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.05rem;
+}
+
+.side-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  display: grid;
+  place-items: center;
+}
+
+.auth-side h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+
+.perks {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.auth-card {
+  background: var(--surface);
+  padding: 2.2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  letter-spacing: -0.025em;
+}
+
+.hint {
+  margin: 0.2rem 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  background: var(--surface-subtle);
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+}
+
+.tabs button {
+  border: 0;
+  background: transparent;
+  padding: 0.48rem;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: var(--surface-dark);
+  color: #fff;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+input {
+  padding: 0.62rem 0.82rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.submit {
+  width: 100%;
+  padding: 0.72rem;
+  margin-top: 0.25rem;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+  }
+  .auth-side {
+    padding: 1.5rem;
+    gap: 1rem;
+  }
+}

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bocetos simples (Mockups) — Angular + NestJS + MySQL</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --line: #2d3345;
+      --ink: #eef1f7;
+      --muted: #9aa4b8;
+      --accent: #ec4899;
+      --accent-2: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px;
+    }
+    header {
+      max-width: 1120px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+    h1 { font-size: 20px; margin: 0; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .legend {
+      max-width: 1120px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .pill strong { color: var(--accent-2); font-weight: 600; }
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .screen {
+      background: #f7f5ef;
+      color: #1f2430;
+      border-radius: 12px;
+      border: 2px solid #2b3142;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .bar {
+      background: #e9e4d8;
+      border-bottom: 2px dashed #b9b19e;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bar span {
+      background: #1f2430;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .canvas {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .box {
+      border: 2px solid #3c4252;
+      border-radius: 6px;
+      padding: 8px;
+      background: #fff;
+    }
+    .img-ph {
+      height: 56px;
+      border: 1.5px dashed #8a92a6;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      color: #6b7280;
+      font-size: 11px;
+      background: repeating-linear-gradient(
+        -45deg, #fafafa, #fafafa 6px, #f0f0f0 6px, #f0f0f0 12px
+      );
+    }
+    .input {
+      border: 1.5px solid #4b5563;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: #6b7280;
+      background: #fff;
+    }
+    .btn {
+      display: inline-block;
+      border: 2px solid #1f2430;
+      border-radius: 5px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      background: #f472b6;
+      color: #1f2430;
+    }
+    .btn.alt { background: #93c5fd; }
+    .btn.ghost { background: #fff; }
+    .btn.warn { background: #fde68a; }
+    .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .line { height: 7px; background: #d4d4d8; border-radius: 4px; margin: 5px 0; }
+    .line.short { width: 60%; }
+    .small { font-size: 11px; color: #4b5563; }
+    .contracts {
+      background: var(--panel);
+      border-top: 2px solid var(--line);
+      padding: 10px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .contracts b { color: var(--ok); font-weight: 600; }
+    .contracts code {
+      color: var(--accent-2);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10.5px;
+    }
+    footer {
+      max-width: 1120px;
+      margin: 22px auto 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer strong { color: var(--warn); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>1. Mockups — Bocetos simples antes de programar</h1>
+    <p>Cada botón es una promesa que NestJS + MySQL tienen que cumplir.</p>
+  </header>
+
+  <div class="legend">
+    <div class="pill">Frontend: <strong>Angular</strong></div>
+    <div class="pill">Backend: <strong>NestJS</strong></div>
+    <div class="pill">Base de datos: <strong>MySQL</strong></div>
+    <div class="pill">Auth inicial: <strong>JWT (email + contraseña)</strong></div>
+  </div>
+
+  <main class="grid">
+    <!-- Pantalla 1: Login -->
+    <section class="screen">
+      <div class="bar">Pantalla 1 · Login / Registro <span>/auth</span></div>
+      <div class="canvas">
+        <div class="img-ph">[ Logo / Bienvenida ]</div>
+        <div class="small">Correo electrónico</div>
+        <div class="input">usuario@correo.com</div>
+        <div class="small">Contraseña</div>
+        <div class="input">••••••••</div>
+        <div class="btn">ENTRAR</div>
+        <div class="btn ghost">CREAR CUENTA</div>
+        <div class="small" style="text-align:center; margin-top:4px;">
+          (Futuro opcional: botón "Continuar con Google")
+        </div>
+      </div>
+      <div class="contracts">
+        <b>Promesas al backend:</b><br />
+        • <code>POST /auth/login</code> → valida y da token<br />
+        • <code>POST /auth/register</code> → guarda en <code>usuarios</code><br />
+        • <code>GET /auth/me</code> → perfil protegido
+      </div>
+    </section>
+
+    <!-- Pantalla 2: Productos -->
+    <section class="screen">
+      <div class="bar">Pantalla 2 · Productos <span>/productos</span></div>
+      <div class="canvas">
+        <div class="row">
+          <div class="input" style="flex:1;">Buscar producto...</div>
+          <div class="btn alt">+ Nuevo</div>
+        </div>
+        <div class="cards">
+          <div class="box">
+            <div class="img-ph" style="height:44px;">IMG</div>
+            <div class="line"></div>
+            <div class="line short"></div>
+            <div class="row" style="margin-top:6px;">
+              <div class="btn ghost">★</div>
+              <div class="btn" style="flex:1;">PEDIR</div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="img-ph" style="height:44px;">IMG</div>
+            <div class="line"></div>
+            <div class="line short"></div>
+            <div class="row" style="margin-top:6px;">
+              <div class="btn warn">★</div>
+              <div class="btn" style="flex:1;">PEDIR</div>
+            </div>
+          </div>
+        </div>
+        <div class="small">Botones CRUD (admin): Editar / Borrar producto.</div>
+      </div>
+      <div class="contracts">
+        <b>Promesas al backend:</b><br />
+        • <code>GET /productos</code> → tabla <code>productos</code><br />
+        • <code>POST / PATCH / DELETE /productos</code><br />
+        • <code>POST /favoritos/:id</code> → tabla <code>favoritos</code>
+      </div>
+    </section>
+
+    <!-- Pantalla 3: Favoritos -->
+    <section class="screen">
+      <div class="bar">Pantalla 3 · Favoritos <span>/favoritos</span></div>
+      <div class="canvas">
+        <div class="box row">
+          <div>
+            <strong style="font-size:12px;">Teclado Mecánico</strong>
+            <div class="small">S/ 180.00</div>
+          </div>
+          <div class="row">
+            <div class="btn ghost">Quitar ★</div>
+            <div class="btn">PEDIR</div>
+          </div>
+        </div>
+        <div class="box row">
+          <div>
+            <strong style="font-size:12px;">Mouse Inalámbrico</strong>
+            <div class="small">S/ 95.00</div>
+          </div>
+          <div class="row">
+            <div class="btn ghost">Quitar ★</div>
+            <div class="btn">PEDIR</div>
+          </div>
+        </div>
+        <div class="small">Solo visible si el usuario inició sesión (token).</div>
+      </div>
+      <div class="contracts">
+        <b>Promesas al backend:</b><br />
+        • <code>GET /favoritos</code> (requiere JWT)<br />
+        • <code>DELETE /favoritos/:productoId</code><br />
+        • Tabla puente: <code>favoritos (usuario_id, producto_id)</code>
+      </div>
+    </section>
+
+    <!-- Pantalla 4: Pedidos -->
+    <section class="screen">
+      <div class="bar">Pantalla 4 · Mis Pedidos <span>/pedidos</span></div>
+      <div class="canvas">
+        <div class="box">
+          <div class="row">
+            <strong style="font-size:12px;">Pedido #101</strong>
+            <span class="small" style="background:#fde68a;padding:1px 6px;border-radius:4px;">Pendiente</span>
+          </div>
+          <div class="small" style="margin:6px 0;">2 items · Total: S/ 275.00</div>
+          <div class="row">
+            <div class="btn alt" style="flex:1;">VER DETALLE</div>
+            <div class="btn ghost">CANCELAR</div>
+          </div>
+        </div>
+        <div class="box">
+          <div class="row">
+            <strong style="font-size:12px;">Pedido #98</strong>
+            <span class="small" style="background:#a7f3d0;padding:1px 6px;border-radius:4px;">Completado</span>
+          </div>
+          <div class="small" style="margin:6px 0;">1 item · Total: S/ 95.00</div>
+          <div class="btn alt" style="width:100%;">VER DETALLE</div>
+        </div>
+      </div>
+      <div class="contracts">
+        <b>Promesas al backend:</b><br />
+        • <code>GET /pedidos</code> (requiere JWT)<br />
+        • <code>POST /pedidos</code> → <code>pedidos</code> + <code>pedido_items</code><br />
+        • <code>DELETE /pedidos/:id</code> → cancelar pendiente
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Nota del plano:</strong> A propósito <em>no</em> dibujamos un botón de "Pagar con tarjeta" porque eso implicaría pasarela de pagos, webhooks y facturación. Primero dominamos CRUD + relaciones SQL + autenticación con token.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<section class="page">
+  <header class="page-banner fade-up">
+    <div>
+      <span class="eyebrow">Guardados</span>
+      <h1>Favoritos</h1>
+      <p class="subtitle">Tu selección personal lista para pasar al carrito cuando quieras.</p>
+    </div>
+    <a routerLink="/productos" class="btn btn-on-dark">Explorar catálogo</a>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="empty"><p>Cargando favoritos...</p></div>
+  } @else if (favoritos().length === 0) {
+    <div class="empty fade-up">
+      <h3>Todavía no guardas favoritos</h3>
+      <p>Marca productos con ☆ en el catálogo para verlos aquí.</p>
+      <a routerLink="/productos" class="btn btn-primary">Ir al catálogo</a>
+    </div>
+  } @else {
+    <div class="list">
+      @for (fav of favoritos(); track fav.id; let i = $index) {
+        <article class="row-card" [style.animation-delay.ms]="i * 50">
+          <div class="item-info">
+            <div class="thumb">
+              @if (fav.producto.imagenUrl) {
+                <img [src]="fav.producto.imagenUrl" [alt]="fav.producto.nombre" />
+              } @else {
+                <span aria-hidden="true">★</span>
+              }
+            </div>
+            <div>
+              <h3>{{ fav.producto.nombre }}</h3>
+              <p class="meta">
+                S/ {{ fav.producto.precio }} ·
+                {{ fav.producto.stock < 1 ? 'Sin stock' : fav.producto.stock + ' disponibles' }}
+              </p>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-ghost" (click)="quitar(fav)">
+              Quitar
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="fav.producto.stock < 1"
+              (click)="agregarAlCarrito(fav)"
+            >
+              Añadir al carrito
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
