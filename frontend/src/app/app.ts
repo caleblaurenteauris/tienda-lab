@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AsistenteWidgetComponent } from './core/asistente-widget.component';
 import { AuthService } from './core/auth.service';
 import { CartDrawerComponent } from './core/cart-drawer.component';
 import { CartService } from './core/cart.service';
@@ -12,6 +13,7 @@ import { ToastContainerComponent } from './core/toast-container.component';
     RouterLinkActive,
     ToastContainerComponent,
     CartDrawerComponent,
+    AsistenteWidgetComponent,
   ],
   selector: 'app-root',
   styleUrl: './app.css',

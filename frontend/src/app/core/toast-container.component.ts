@@ -48,7 +48,7 @@ import { ToastService } from './toast.service';
     .toast-stack {
       position: fixed;
       right: 1.25rem;
-      bottom: 1.25rem;
+      bottom: 5.25rem;
       z-index: 100;
       display: flex;
       flex-direction: column;

@@ -1,0 +1,208 @@
+<button
+  type="button"
+  class="assistant-fab"
+  [class.is-open]="asistente.abierto()"
+  (click)="togglePanel()"
+  [attr.aria-expanded]="asistente.abierto()"
+  aria-controls="tienda-asistente-panel"
+  aria-label="Abrir asistente de compras"
+>
+  @if (asistente.abierto()) {
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  } @else {
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      <path d="M8 10h.01" />
+      <path d="M12 10h.01" />
+      <path d="M16 10h.01" />
+    </svg>
+    <span class="fab-label">Asistente</span>
+  }
+</button>
+
+@if (asistente.abierto()) {
+  <div class="assistant-backdrop" (click)="cerrarPanel()">
+    <aside
+      id="tienda-asistente-panel"
+      class="assistant-panel"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Asistente de Tienda Lab"
+    >
+      <header class="panel-head">
+        <div class="head-title">
+          <span class="head-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+            </svg>
+          </span>
+          <div>
+            <h2>Asistente Tienda Lab</h2>
+            <p>
+              @if (!auth.isAuthenticated()) {
+                Inicia sesión para empezar
+              } @else if (verificandoEstado()) {
+                Comprobando disponibilidad...
+              } @else if (disponible() === false) {
+                No disponible por el momento
+              } @else {
+                Listo para ayudarte con tu compra
+              }
+            </p>
+          </div>
+        </div>
+
+        <div class="head-actions">
+          @if (auth.isAuthenticated() && mensajes().length > 1) {
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="reiniciarConversacion()"
+              title="Nueva conversación"
+              aria-label="Nueva conversación"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+          }
+          <button
+            type="button"
+            class="icon-btn"
+            (click)="cerrarPanel()"
+            aria-label="Cerrar asistente"
+          >
+            ✕
+          </button>
+        </div>
+      </header>
+
+      @if (!auth.isAuthenticated()) {
+        <div class="state-box">
+          <div class="state-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h3>Tu asistente personal te espera</h3>
+          <p>
+            Inicia sesión para recibir recomendaciones del catálogo, revisar tus favoritos y consultar tus pedidos al instante.
+          </p>
+          <a routerLink="/auth" class="btn btn-accent" (click)="cerrarPanel()">
+            Iniciar sesión
+          </a>
+        </div>
+      } @else if (verificandoEstado()) {
+        <div class="state-box">
+          <div class="typing-dots large" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <p>Preparando tu espacio de consulta...</p>
+        </div>
+      } @else if (disponible() === false) {
+        <div class="state-box">
+          <div class="state-ico muted" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+          </div>
+          <h3>Asistente no disponible</h3>
+          <p>
+            En este momento no podemos atender consultas automáticas. Puedes seguir navegando el catálogo, favoritos y pedidos con normalidad.
+          </p>
+          <button type="button" class="btn btn-ghost on-dark-ghost" (click)="reintentarEstado()">
+            Reintentar
+          </button>
+        </div>
+      } @else {
+        <div class="messages-wrap" #scrollContainer>
+          @for (msg of mensajes(); track msg.id) {
+            <article class="msg" [class.user]="msg.rol === 'usuario'" [class.bot]="msg.rol === 'asistente'" [class.is-error]="msg.error">
+              <p class="msg-text">{{ msg.texto }}</p>
+
+              @if (msg.acciones.length > 0) {
+                <div class="actions-list">
+                  @for (accion of msg.acciones; track $index) {
+                    <button
+                      type="button"
+                      class="action-chip"
+                      [class.done]="esAccionAplicada(msg, $index)"
+                      [disabled]="esAccionAplicada(msg, $index) || accionEnCurso() === msg.id + '-' + $index"
+                      (click)="ejecutarAccion(msg.id, $index, accion)"
+                    >
+                      <span>{{ esAccionAplicada(msg, $index) ? 'Listo · ' + etiquetaAccion(accion) : etiquetaAccion(accion) }}</span>
+                      @if (!esAccionAplicada(msg, $index)) {
+                        <span class="action-arrow" aria-hidden="true">→</span>
+                      }
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (msg.sugerencias.length > 0 && msg.id === ultimoIdAsistente()) {
+                <div class="suggestions">
+                  @for (sug of msg.sugerencias; track sug) {
+                    <button
+                      type="button"
+                      class="suggestion-btn"
+                      [disabled]="enviando()"
+                      (click)="enviarSugerencia(sug)"
+                    >
+                      {{ sug }}
+                    </button>
+                  }
+                </div>
+              }
+            </article>
+          }
+
+          @if (enviando()) {
+            <div class="msg bot typing-row" aria-live="polite" aria-label="Escribiendo respuesta">
+              <div class="typing-dots">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <form class="composer" (ngSubmit)="enviar()">
+          <textarea
+            rows="1"
+            maxlength="800"
+            name="mensaje"
+            [(ngModel)]="borradorMensaje"
+            (keydown)="onKeyDown($event)"
+            [disabled]="enviando()"
+            placeholder="Pregunta por productos, stock o tus pedidos..."
+            aria-label="Escribe tu consulta"
+          ></textarea>
+          <button
+            type="submit"
+            class="send-btn"
+            [disabled]="enviando() || !borradorMensaje.trim()"
+            aria-label="Enviar mensaje"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 2-7 20-4-9-9-4Z" />
+              <path d="M22 2 11 13" />
+            </svg>
+          </button>
+        </form>
+        <div class="composer-hint">
+          <span>Las acciones siempre requieren tu confirmación</span>
+          @if (borradorMensaje.length > 650) {
+            <span>{{ borradorMensaje.length }}/800</span>
+          }
+        </div>
+      }
+    </aside>
+  </div>
+}

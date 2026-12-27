@@ -15,6 +15,10 @@ export class ProductosService {
     return this.http.get<Producto[]>(this.baseUrl);
   }
 
+  obtener(id: number): Observable<Producto> {
+    return this.http.get<Producto>(`${this.baseUrl}/${id}`);
+  }
+
   subirImagen(file: File): Observable<{ imagenUrl: string }> {
     const formData = new FormData();
     formData.append('file', file);

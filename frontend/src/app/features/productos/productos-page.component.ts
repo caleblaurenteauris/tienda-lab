@@ -1,8 +1,9 @@
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AsistenteService } from '../../core/asistente.service';
 import { AuthService } from '../../core/auth.service';
 import { CartService } from '../../core/cart.service';
 import { ToastService } from '../../core/toast.service';
@@ -25,7 +26,24 @@ export class ProductosPageComponent implements OnInit {
   private readonly cart = inject(CartService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly asistente = inject(AsistenteService);
   protected readonly auth = inject(AuthService);
+
+  constructor() {
+    effect(() => {
+      const borrador = this.asistente.borradorProducto();
+      if (!borrador || !this.auth.isAdmin()) return;
+      const consumido = this.asistente.consumirBorradorProducto();
+      if (!consumido) return;
+      this.editandoId.set(null);
+      this.nombre = consumido.nombre;
+      this.descripcion = consumido.descripcion ?? '';
+      this.precio = consumido.precio;
+      this.stock = consumido.stock;
+      this.imagenUrl = '';
+      this.modalAbierto.set(true);
+    });
+  }
 
   protected readonly productos = signal<Producto[]>([]);
   protected readonly favoritoIds = signal<Set<number>>(new Set());
