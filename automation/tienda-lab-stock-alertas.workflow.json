@@ -1,0 +1,311 @@
+{
+  "name": "Tienda Lab - Alertas de Stock y Resumen Admin",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Tienda Lab — Alertas de Stock y Resumen Admin\n\nWorkflow complementario para análisis operativo del catálogo y pedidos.\n\n1. Selecciona tu credencial de **Google Gemini (PaLM) API** en **Modelo Gemini**.\n2. Si defines `N8N_WEBHOOK_TOKEN`, envía el mismo valor en el header `X-Webhook-Token`.\n3. Actívalo y usa `POST /webhook/tienda-lab-stock-alertas` enviando `{ \"catalogo\": [...], \"pedidosPorEstado\": [...] }` o `{ \"event\": \"ping\" }` para probar sin consumir cuota.",
+        "height": 200,
+        "width": 500,
+        "color": 4
+      },
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Guía de uso",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tienda-lab-stock-alertas",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "Webhook Alertas Stock",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        360
+      ],
+      "webhookId": "tienda-lab-stock-alertas-hook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json ?? {};\nconst headers = raw.headers ?? {};\nconst body = raw.body && typeof raw.body === 'object' ? raw.body : raw;\n\nlet expectedToken = '';\ntry {\n  expectedToken = String($env.N8N_WEBHOOK_TOKEN ?? '').trim();\n} catch {\n  expectedToken = '';\n}\n\nconst receivedToken = String(\n  headers['x-webhook-token'] ?? headers['X-Webhook-Token'] ?? ''\n).trim();\n\nfunction safeEqual(a, b) {\n  if (a.length !== b.length) return false;\n  let diff = 0;\n  for (let i = 0; i < a.length; i += 1) {\n    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  }\n  return diff === 0;\n}\n\nif (expectedToken && !safeEqual(receivedToken, expectedToken)) {\n  return [{\n    json: {\n      mode: 'unauthorized',\n      responseBody: { error: 'No autorizado' },\n    },\n  }];\n}\n\nif (body.event === 'ping') {\n  return [{\n    json: {\n      mode: 'ping',\n      responseBody: { ok: true, service: 'tienda-lab-stock-alertas' },\n    },\n  }];\n}\n\nconst umbral = Number.isFinite(Number(body.umbralStockBajo)) ? Math.max(1, Math.floor(Number(body.umbralStockBajo))) : 5;\nconst catalogo = Array.isArray(body.catalogo) ? body.catalogo.slice(0, 100) : [];\nconst pedidosPorEstado = Array.isArray(body.pedidosPorEstado) ? body.pedidosPorEstado.slice(0, 10) : [];\n\nconst sinStock = catalogo.filter((p) => Number(p?.stock) === 0).map((p) => ({ id: p.id, nombre: p.nombre, stock: 0 }));\nconst stockBajo = catalogo.filter((p) => Number(p?.stock) > 0 && Number(p?.stock) <= umbral).map((p) => ({ id: p.id, nombre: p.nombre, stock: Number(p.stock) }));\n\nif (sinStock.length === 0 && stockBajo.length === 0) {\n  return [{\n    json: {\n      mode: 'ok_sin_alertas',\n      responseBody: {\n        estado: 'saludable',\n        sinStock: [],\n        stockBajo: [],\n        resumen: 'Todo el catálogo cuenta con stock por encima del umbral configurado.',\n        recomendaciones: [],\n      },\n    },\n  }];\n}\n\nconst systemMessage = [\n  'Eres un analista de inventario para Tienda Lab.',\n  'Responde en español claro, directo y accionable.',\n  'No inventes productos ni cifras fuera del contexto.',\n  'Devuelve ÚNICAMENTE un JSON válido sin bloques markdown con esta forma:',\n  '{ \"resumen\": \"frase corta\", \"recomendaciones\": [\"acción 1\", \"acción 2\"] }',\n].join('\\n');\n\nconst chatInput = JSON.stringify({ umbral, sinStock, stockBajo, pedidosPorEstado });\n\nreturn [{\n  json: {\n    mode: 'analyze',\n    sinStock,\n    stockBajo,\n    systemMessage,\n    chatInput,\n  },\n}];"
+      },
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "Analizar inventario",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-analyze",
+              "leftValue": "={{ $json.mode }}",
+              "rightValue": "analyze",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "¿Requiere análisis?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        690,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-alert-unauth",
+              "leftValue": "={{ $json.mode }}",
+              "rightValue": "unauthorized",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000005",
+      "name": "¿No autorizado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        950,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.responseBody }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000006",
+      "name": "Responder 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.responseBody }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000007",
+      "name": "Responder sin alertas / ping",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "={{ $json.systemMessage }}"
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000008",
+      "name": "Agente Resumen Stock",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        950,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000009",
+      "name": "Modelo Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        950,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json ?? {};\nconst source = $('Analizar inventario').first().json ?? {};\nconst outputText = typeof raw.output === 'string' ? raw.output : typeof raw.text === 'string' ? raw.text : '';\nconst cleaned = outputText.trim().replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n\nlet resumen = cleaned || 'Se detectaron productos con stock crítico.';\nlet recomendaciones = [];\n\ntry {\n  const parsed = JSON.parse(cleaned);\n  if (parsed && typeof parsed === 'object') {\n    if (typeof parsed.resumen === 'string' && parsed.resumen.trim()) {\n      resumen = parsed.resumen.trim();\n    }\n    if (Array.isArray(parsed.recomendaciones)) {\n      recomendaciones = parsed.recomendaciones.filter((item) => typeof item === 'string' && item.trim()).slice(0, 6);\n    }\n  }\n} catch {\n  // Mantenemos el resumen en texto plano seguro\n}\n\nreturn [{\n  json: {\n    estado: 'alerta',\n    sinStock: Array.isArray(source.sinStock) ? source.sinStock : [],\n    stockBajo: Array.isArray(source.stockBajo) ? source.stockBajo : [],\n    resumen,\n    recomendaciones,\n  },\n}];"
+      },
+      "id": "b2000000-0000-4000-8000-000000000010",
+      "name": "Formatear alerta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000011",
+      "name": "Responder reporte",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1520,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Alertas Stock": {
+      "main": [
+        [
+          {
+            "node": "Analizar inventario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analizar inventario": {
+      "main": [
+        [
+          {
+            "node": "¿Requiere análisis?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Requiere análisis?": {
+      "main": [
+        [
+          {
+            "node": "Agente Resumen Stock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿No autorizado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿No autorizado?": {
+      "main": [
+        [
+          {
+            "node": "Responder 401",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sin alertas / ping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Resumen Stock",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Resumen Stock": {
+      "main": [
+        [
+          {
+            "node": "Formatear alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear alerta": {
+      "main": [
+        [
+          {
+            "node": "Responder reporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
