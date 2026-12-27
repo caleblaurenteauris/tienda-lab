@@ -34,7 +34,8 @@ Angular (JWT) → NestJS (/asistente/mensaje + MySQL) → Webhook privado n8n �
 New-Item -ItemType Directory -Force -Path "D:\n8n-data" | Out-Null
 $env:N8N_USER_FOLDER = "D:\n8n-data"
 # Opcional recomendado: protege el webhook con el mismo token que pondrás en backend/.env
-$env:N8N_WEBHOOK_TOKEN = "reemplaza-por-un-token-aleatorio-largo"
+# $env:N8N_WEBHOOK_TOKEN = "reemplaza-por-un-token-aleatorio-largo"
+# $env:N8N_BLOCK_ENV_ACCESS_IN_NODE = "false"
 npx --yes n8n
 ```
 
@@ -42,7 +43,9 @@ npx --yes n8n
 ```cmd
 mkdir D:\n8n-data 2>nul
 set N8N_USER_FOLDER=D:\n8n-data
-set N8N_WEBHOOK_TOKEN=reemplaza-por-un-token-aleatorio-largo
+rem Opcional recomendado:
+rem set N8N_WEBHOOK_TOKEN=reemplaza-por-un-token-aleatorio-largo
+rem set N8N_BLOCK_ENV_ACCESS_IN_NODE=false
 npx --yes n8n
 ```
 
@@ -54,9 +57,9 @@ Abre `http://localhost:5678` y crea tu cuenta local de n8n (todo se guarda en `D
 
 1. En n8n, haz clic en **Workflows → Import from File**.
 2. Importa [`tienda-lab-asistente.workflow.json`](./tienda-lab-asistente.workflow.json) (y opcionalmente [`tienda-lab-stock-alertas.workflow.json`](./tienda-lab-stock-alertas.workflow.json)).
-3. Abre el nodo **Modelo Gemini** (`models/gemini-2.5-flash`) y selecciona o crea tu credencial **Google Gemini (PaLM) API** con tu clave personal.
-   - Si tu cuenta usa un modelo distinto, puedes cambiar `modelName` directamente en ese nodo.
-4. Guarda el workflow y activa el interruptor **Active** (arriba a la derecha).
+3. Abre el nodo **Modelo Gemini** (`models/gemini-3.5-flash-lite`) y selecciona o crea tu credencial **Google Gemini (PaLM) API** con tu clave personal.
+   - Si tu cuenta usa un modelo distinto, puedes cambiar `modelName` directamente en ese nodo (por ejemplo, si Google actualiza el modelo recomendado).
+4. Guarda el workflow y activa el interruptor **Active** / pulsa **Publish** (arriba a la derecha en n8n 2.x).
 5. Abre el nodo **Webhook Backend** y copia la **Production URL**:
    ```text
    http://localhost:5678/webhook/tienda-lab-asistente
@@ -75,7 +78,7 @@ N8N_WEBHOOK_TOKEN=reemplaza-por-un-token-aleatorio-largo
 N8N_WEBHOOK_TIMEOUT_MS=20000
 ```
 
-> Si no defines `N8N_WEBHOOK_TOKEN` ni en n8n ni en `backend/.env`, el webhook local aceptará peticiones sin header; para mayor seguridad, genera un token largo con:
+> Si no defines `N8N_WEBHOOK_TOKEN` ni en n8n ni en `backend/.env`, el webhook local aceptará peticiones sin header; para activarlo en n8n 2.x, recuerda definir también `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` en la misma terminal donde arranques n8n para que el nodo **Code** pueda leer `$env.N8N_WEBHOOK_TOKEN`. Genera un token largo con:
 > ```bash
 > node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 > ```
