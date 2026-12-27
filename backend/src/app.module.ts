@@ -4,6 +4,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AsistenteModule } from './asistente/asistente.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { FavoritosModule } from './favoritos/favoritos.module.js';
 import { PedidosModule } from './pedidos/pedidos.module.js';
@@ -49,6 +50,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProductosModule,
     FavoritosModule,
     PedidosModule,
+    AsistenteModule,
   ],
   controllers: [AppController],
   providers: [AppService],
