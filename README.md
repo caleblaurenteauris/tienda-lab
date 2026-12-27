@@ -31,6 +31,10 @@ Aplicación full stack de catálogo, favoritos y pedidos construida siguiendo **
   * Transacción SQL en NestJS: toma el precio real desde MySQL, descuenta stock de forma atómica, muestra miniaturas en el detalle y restaura stock al cancelar pedidos pendientes.
 * **Animaciones y diseño contrastado:**
   * Barra superior y banners oscuros sobre fondo pizarra suave, tarjetas con elevación, entrada escalonada, modal animado y respeto por `prefers-reduced-motion`.
+* **Asistente de compras y gestión (JWT + acciones confirmables):**
+  * Widget flotante integrado en Angular que responde usando datos reales de catálogo, favoritos y pedidos del usuario autenticado (y resumen agregado de stock/pedidos para `admin`), vía `Angular → NestJS → Webhook privado n8n → Google Gemini API`.
+  * Nunca modifica el carrito, favoritos ni productos de forma automática: propone acciones validadas por el backend que el usuario confirma con un clic (para `admin`, prellena el modal de nuevo producto sin guardar automáticamente).
+  * Workflows importables y guía local (`D:\n8n-data`) en [`automation/README.md`](./automation/README.md).
 * **Documentación interactiva (Swagger):**
   * Disponible en `http://localhost:3000/api` cuando el backend está corriendo. Permite inspeccionar y probar cada endpoint (incluido `Authorize` con JWT Bearer).
 
@@ -47,6 +51,7 @@ angular-nestjs-mysql/
 │   └── schema.sql          # Tablas MySQL + productos de prueba
 ├── backend/                # API REST con NestJS 12 + TypeORM + Swagger
 ├── frontend/               # SPA con Angular 22 + Signals + diseño minimalista
+├── automation/             # Workflows importables de n8n y guía local (D:\n8n-data)
 ├── scripts/
 │   └── dev.mjs             # Lanzador multiplataforma (API + WEB en una terminal)
 ├── package.json            # Scripts raíz: npm run dev / npm run build
